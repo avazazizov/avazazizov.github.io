@@ -3,968 +3,813 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Avaz Azizov — AI & Data Science</title>
+<title>Avaz Azizov, AI and Data Science</title>
+<meta name="description" content="Avaz Azizov: computer engineering student in Baku, working on machine learning and data analysis." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Fira+Code:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
 <style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
+  /* ============ Tokens ============
+     Palette follows matplotlib's defaults: tab:blue for data, tab:orange for the model. */
   :root {
-    --bg:        #020b18;
-    --bg2:       #040f22;
-    --bg3:       #071530;
-    --card:      rgba(4, 20, 55, 0.75);
-    --border:    rgba(0, 90, 200, 0.2);
-    --border2:   rgba(0, 120, 255, 0.4);
-    --blue:      #4a9eff;
-    --blue2:     #0066ff;
-    --blue3:     #003399;
-    --text:      #c9d4e8;
-    --muted:     #607090;
-    --green:     #4ade80;
-    --font-main: 'Fira Code', monospace;
-    --font-title:'Orbitron', sans-serif;
-    --font-mono: 'Space Mono', monospace;
+    --page:   #F1F3F6;
+    --paper:  #FFFFFF;
+    --ink:    #17202B;
+    --muted:  #5A6573;
+    --rule:   #D8DEE6;
+    --blue:   #1F77B4;
+    --orange: #FF7F0E;
+    --focus:  #1F77B4;
+
+    --display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+    --mono:    "IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+
+    --step--1: 0.875rem;
+    --step-0:  1.0625rem;
+    --step-1:  1.3125rem;
+    --step-2:  1.75rem;
+    --step-3:  2.5rem;
+
+    --wrap: 1180px;
+    --gutter: clamp(20px, 5vw, 56px);
+    --radius: 10px;
   }
 
-  html { scroll-behavior: smooth; }
-
-  /* Scroll progress bar */
-  .scroll-bar {
-    position: fixed; top: 0; left: 0;
-    height: 2px; width: 0%;
-    background: linear-gradient(90deg, #003399, #0066ff, #4a9eff);
-    z-index: 9999;
-    transition: width 0.1s linear;
-    box-shadow: 0 0 8px rgba(74,158,255,0.6);
-  }
-
-  /* Back to top */
-  .back-top {
-    position: fixed; bottom: 2rem; right: 1.5rem;
-    width: 40px; height: 40px;
-    background: rgba(0,40,100,0.8);
-    border: 1px solid var(--border2);
-    border-radius: 10px;
-    display: flex; align-items: center; justify-content: center;
-    cursor: pointer; z-index: 500;
-    opacity: 0; transform: translateY(10px);
-    transition: all 0.3s;
-    backdrop-filter: blur(8px);
-    color: var(--blue); font-size: 16px;
-    text-decoration: none;
-  }
-  .back-top.visible { opacity: 1; transform: translateY(0); }
-  .back-top:hover { background: rgba(0,60,150,0.9); border-color: var(--blue); transform: translateY(-2px); }
-
-  /* Scroll reveal */
-  .reveal {
-    opacity: 0; transform: translateY(24px);
-    transition: opacity 0.6s ease, transform 0.6s ease;
-  }
-  .reveal.visible { opacity: 1; transform: translateY(0); }
-
-  /* Card tilt glow on hover */
-  .stat-card, .card, .repo-card, .conn-btn, .proj-card {
-    transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
-  }
-  .stat-card:hover, .card:hover, .repo-card:hover {
-    box-shadow: 0 0 24px rgba(0, 80, 255, 0.1), 0 8px 32px rgba(0,0,0,0.3);
-  }
-
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: var(--font-main);
-    min-height: 100vh;
-    overflow-x: hidden;
-  }
-
-  /* ── BACKGROUND ── */
-  .bg-grid {
-    position: fixed; inset: 0; z-index: 0;
-    background-image:
-      linear-gradient(rgba(0,140,255,0.035) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(0,140,255,0.035) 1px, transparent 1px);
-    background-size: 44px 44px;
-    pointer-events: none;
-  }
-  .bg-glow {
-    position: fixed; top: -180px; left: 50%;
-    transform: translateX(-50%);
-    width: 700px; height: 450px;
-    background: radial-gradient(ellipse, rgba(0,70,200,0.13) 0%, transparent 70%);
-    pointer-events: none; z-index: 0;
-    animation: pulse 5s ease-in-out infinite;
-  }
-  @keyframes pulse { 0%,100%{opacity:.5} 50%{opacity:1} }
-
-  /* ── LAYOUT ── */
-  .wrap { position: relative; z-index: 1; max-width: 880px; margin: 0 auto; padding: 0 1.5rem; }
-
-  /* ── NAV ── */
-  nav {
-    position: sticky; top: 0; z-index: 100;
-    backdrop-filter: blur(12px);
-    background: rgba(2,11,24,0.85);
-    border-bottom: 1px solid var(--border);
-    padding: 0.9rem 0;
-  }
-  .nav-inner {
-    max-width: 880px; margin: 0 auto; padding: 0 1.5rem;
-    display: flex; align-items: center; justify-content: space-between;
-  }
-  .nav-logo {
-    font-family: var(--font-title);
-    font-size: 0.9rem; font-weight: 700;
-    color: var(--blue);
-    letter-spacing: 0.12em;
-    text-decoration: none;
-  }
-  .nav-links { display: flex; gap: 1.5rem; list-style: none; align-items: center; }
-  .lang-btn {
-    font-family: var(--font-mono);
-    font-size: 0.7rem; letter-spacing: 0.1em;
-    background: rgba(0,80,200,0.15);
-    border: 1px solid var(--border2);
-    color: var(--blue); border-radius: 6px;
-    padding: 4px 12px; cursor: pointer;
-    transition: all 0.2s;
-  }
-  .lang-btn:hover { background: rgba(0,100,255,0.25); }
-  .nav-links a {
-    font-size: 0.75rem; color: var(--muted);
-    text-decoration: none; letter-spacing: 0.1em;
-    text-transform: uppercase;
-    transition: color 0.2s;
-  }
-  .nav-links a:hover { color: var(--blue); }
-
-  /* ── HERO ── */
-  .hero {
-    text-align: center;
-    padding: 5rem 0 3.5rem;
-    animation: fadeDown 0.8s ease both;
-  }
-  @keyframes fadeDown { from{opacity:0;transform:translateY(-24px)} to{opacity:1;transform:translateY(0)} }
-
-  .badge-status {
-    display: inline-flex; align-items: center; gap: 7px;
-    font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase;
-    color: var(--green);
-    background: rgba(74,222,128,0.08);
-    border: 1px solid rgba(74,222,128,0.22);
-    border-radius: 30px; padding: 5px 16px;
-    margin-bottom: 1.6rem;
-  }
-  .badge-status::before {
-    content:''; width:7px; height:7px; border-radius:50%;
-    background: var(--green);
-    animation: pulse 1.4s infinite;
-  }
-
-  .hero-name {
-    font-family: var(--font-title);
-    font-size: clamp(2.2rem, 6vw, 3.4rem);
-    font-weight: 900; letter-spacing: 0.05em;
-    line-height: 1.05; margin-bottom: 0.6rem;
-    background: linear-gradient(130deg, #fff 0%, #7eb8ff 45%, #0066ff 100%);
-    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-  .hero-role {
-    font-size: 0.8rem; letter-spacing: 0.22em;
-    text-transform: uppercase; color: var(--blue);
-    margin-bottom: 1.1rem;
-  }
-  .hero-tagline {
-    font-size: 0.95rem; color: var(--muted);
-    font-style: italic; margin-bottom: 2rem;
-  }
-  .cursor {
-    display: inline-block; width: 2px; height: 15px;
-    background: var(--blue); vertical-align: middle; margin-left: 2px;
-    animation: blink 1s infinite;
-  }
-  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
-
-  .hero-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
-  .btn {
-    font-family: var(--font-mono);
-    font-size: 0.78rem; letter-spacing: 0.08em;
-    padding: 10px 24px; border-radius: 8px;
-    text-decoration: none; cursor: pointer;
-    transition: all 0.2s;
-  }
-  .btn-primary {
-    background: var(--blue2); color: #fff;
-    border: 1px solid var(--blue2);
-  }
-  .btn-primary:hover { background: #0077ff; transform: translateY(-2px); }
-  .btn-outline {
-    background: transparent; color: var(--blue);
-    border: 1px solid var(--border2);
-  }
-  .btn-outline:hover { background: rgba(0,100,255,0.1); transform: translateY(-2px); }
-
-  /* ── STATS ── */
-  .stats {
-    display: grid; grid-template-columns: repeat(3,1fr);
-    gap: 14px; margin: 3rem 0;
-    animation: fadeUp 0.7s 0.2s ease both;
-  }
-  @keyframes fadeUp { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:translateY(0)} }
-
-  .stat-card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 12px; padding: 1.4rem 1rem;
-    text-align: center; position: relative; overflow: hidden;
-    transition: border-color 0.2s, transform 0.2s;
-  }
-  .stat-card:hover { border-color: var(--border2); transform: translateY(-3px); }
-  .stat-card::after {
-    content:''; position:absolute; top:0; left:0; right:0; height:2px;
-    background: linear-gradient(90deg, transparent, var(--blue2), transparent);
-  }
-  .stat-num {
-    font-family: var(--font-title); font-size: 2rem; font-weight: 700;
-    color: var(--blue); display: block; margin-bottom: 5px;
-  }
-  .stat-label { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.12em; }
-
-  /* ── SECTION HEADER ── */
-  .sec-header {
-    font-family: var(--font-mono);
-    font-size: 0.72rem; color: var(--blue);
-    text-transform: uppercase; letter-spacing: 0.18em;
-    display: flex; align-items: center; gap: 10px;
-    margin-bottom: 1.1rem;
-  }
-  .sec-header::after { content:''; flex:1; height:1px; background: var(--border); }
-
-  /* ── SECTION ── */
-  section { margin-bottom: 2.5rem; animation: fadeUp 0.7s ease both; }
-
-  /* ── ABOUT + SKILLS GRID ── */
-  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-
-  .card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 14px; padding: 1.4rem;
-    position: relative; overflow: hidden;
-    transition: border-color 0.2s;
-  }
-  .card:hover { border-color: var(--border2); }
-  .card::before {
-    content:''; position:absolute; left:0; top:0;
-    width:3px; height:100%;
-    background: linear-gradient(180deg, var(--blue2), var(--blue3));
-  }
-
-  .about-item {
-    display: flex; align-items: flex-start; gap: 10px;
-    padding: 9px 0;
-    border-bottom: 1px solid rgba(0,80,180,0.1);
-    font-size: 0.8rem; line-height: 1.55;
-  }
-  .about-item:last-child { border-bottom: none; padding-bottom: 0; }
-  .about-icon { flex-shrink:0; margin-top:1px; font-size:15px; }
-  .about-key { color: var(--muted); font-size: 0.7rem; margin-bottom: 2px; }
-  .about-val { color: var(--text); }
-  .about-val.hl { color: var(--blue); }
-
-  /* skill tags */
-  .tag-group-label { font-size:0.68rem; color:var(--muted); letter-spacing:0.1em; text-transform:uppercase; margin-bottom:7px; }
-  .tags { display:flex; flex-wrap:wrap; gap:7px; margin-bottom:14px; }
-  .tag {
-    font-size: 0.7rem; padding: 4px 12px; border-radius: 6px;
-    border: 1px solid; font-family: var(--font-mono); letter-spacing: 0.05em;
-    transition: transform 0.15s;
-  }
-  .tag:hover { transform: scale(1.06); }
-  .tag-b { background:rgba(0,80,200,0.15); border-color:rgba(0,120,255,0.35); color:#6eaaff; }
-  .tag-c { background:rgba(0,160,200,0.12); border-color:rgba(0,180,220,0.3); color:#5dd5f0; }
-  .tag-p { background:rgba(100,60,200,0.15); border-color:rgba(130,80,255,0.3); color:#b48fff; }
-  .tag-g { background:rgba(40,160,80,0.12); border-color:rgba(60,200,100,0.25); color:#5de890; }
-
-  /* ── PROGRESS ── */
-  .progress-item { margin-bottom: 16px; }
-  .progress-item:last-child { margin-bottom: 0; }
-  .prog-row {
-    display:flex; justify-content:space-between;
-    font-size: 0.78rem; color: var(--text); margin-bottom: 6px;
-  }
-  .prog-pct { color: var(--blue); font-weight: 600; }
-  .prog-bg {
-    height: 7px; background: rgba(0,60,140,0.35);
-    border-radius: 10px; overflow: hidden;
-  }
-  .prog-fill {
-    height: 100%; border-radius: 10px;
-    background: linear-gradient(90deg, var(--blue3), var(--blue));
-    transform: scaleX(0); transform-origin: left;
-    transition: transform 1.2s cubic-bezier(.4,0,.2,1);
-  }
-
-  /* ── PROJECTS ── */
-  .projects-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-  .proj-card {
-    background: var(--card); border: 1px solid var(--border);
-    border-radius: 14px; padding: 1.2rem 1.3rem;
-    transition: border-color 0.2s, transform 0.2s;
-    text-decoration: none; display: block; color: inherit;
-  }
-  .proj-card:hover { border-color: var(--border2); transform: translateY(-3px); }
-  .proj-name {
-    font-family: var(--font-mono); font-size: 0.85rem;
-    color: var(--blue); font-weight: 700; margin-bottom: 6px;
-  }
-  .proj-desc { font-size: 0.78rem; color: var(--muted); line-height: 1.55; margin-bottom: 10px; }
-  .proj-lang {
-    font-size: 0.68rem; padding: 3px 10px;
-    border-radius: 20px; border: 1px solid var(--border);
-    color: var(--muted); display: inline-block;
-  }
-
-  /* ── CONNECT ── */
-  .connect-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; }
-  .conn-btn {
-    display: flex; flex-direction: column; align-items: center; gap: 7px;
-    padding: 14px 8px;
-    background: rgba(0,40,100,0.4);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    text-decoration: none; color: #8ab4d8;
-    font-size: 0.7rem; letter-spacing: 0.07em;
-    transition: all 0.2s;
-  }
-  .conn-btn:hover {
-    background: rgba(0,60,150,0.5);
-    border-color: var(--border2);
-    color: #c4dcf5; transform: translateY(-3px);
-  }
-  .conn-icon {
-    width: 36px; height: 36px; border-radius: 9px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 14px; font-weight: 700;
-    font-family: var(--font-mono);
-  }
-  .ci-li { background:rgba(0,120,210,0.3); color:#5ab4ff; }
-  .ci-kg { background:rgba(0,160,200,0.2); color:#5dd5f0; }
-  .ci-gh { background:rgba(150,150,200,0.2); color:#aab0cc; }
-  .ci-em { background:rgba(200,80,40,0.2); color:#ff8870; }
-
-  /* ── QUOTE ── */
-  .quote-box {
-    border: 1px solid var(--border2);
-    border-radius: 14px; padding: 1.8rem 2rem;
-    text-align: center; position: relative;
-    background: var(--card);
-    margin: 2rem 0;
-  }
-  .quote-box::before {
-    content:''; position:absolute; top:0; left:0; right:0; height:3px;
-    background: linear-gradient(90deg, #003399, #0088ff, #003399);
-    background-size: 200%; animation: shimmer 3s linear infinite;
-    border-radius: 14px 14px 0 0;
-  }
-  @keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
-  .quote-text {
-    font-size: 1rem; font-style: italic;
-    color: var(--text); margin-bottom: 0.6rem;
-  }
-  .quote-author { font-size: 0.75rem; color: var(--blue); }
-
-  /* ── FOOTER ── */
-  footer {
-    text-align: center; padding: 2rem 0 1.5rem;
-    border-top: 1px solid var(--border);
-    font-size: 0.72rem; color: var(--muted);
-  }
-  footer span { color: var(--blue); }
-
-  /* ── REPO CARDS ── */
-  .repos-grid {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
-  }
-  .repo-card {
-    background: var(--card); border: 1px solid var(--border);
-    border-radius: 14px; padding: 1.2rem 1.3rem;
-    transition: border-color 0.2s, transform 0.2s;
-    text-decoration: none; display: flex; flex-direction: column;
-    gap: 8px; color: inherit;
-  }
-  .repo-card:hover { border-color: var(--border2); transform: translateY(-3px); }
-  .repo-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
-  .repo-name {
-    font-family: var(--font-mono); font-size: 0.82rem;
-    color: var(--blue); font-weight: 700; word-break: break-word;
-  }
-  .repo-stars {
-    font-size: 0.7rem; color: var(--muted); white-space: nowrap;
-    display: flex; align-items: center; gap: 4px; flex-shrink: 0;
-  }
-  .repo-desc { font-size: 0.76rem; color: var(--muted); line-height: 1.5; flex: 1; }
-  .repo-foot { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
-  .repo-lang {
-    font-size: 0.67rem; padding: 3px 10px;
-    border-radius: 20px; border: 1px solid var(--border);
-    color: var(--muted); display: inline-block;
-  }
-  .repo-updated { font-size: 0.65rem; color: var(--muted); margin-left: auto; }
-  .repos-loading {
-    text-align: center; color: var(--muted);
-    font-size: 0.8rem; padding: 2rem; grid-column: 1/-1;
-  }
-  .repos-loading::after {
-    content: ''; display: inline-block; width: 12px; height: 12px;
-    border: 2px solid var(--border2); border-top-color: var(--blue);
-    border-radius: 50%; animation: spin 0.8s linear infinite;
-    margin-left: 8px; vertical-align: middle;
-  }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  .lang-dot {
-    width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex-shrink: 0;
-  }
-
-  /* ── RESPONSIVE ── */
-  /* HAMBURGER */
-  .hamburger {
-    display: none; flex-direction: column; gap: 5px;
-    cursor: pointer; padding: 4px; background: none; border: none;
-  }
-  .hamburger span {
-    display: block; width: 22px; height: 2px;
-    background: var(--blue); border-radius: 2px;
-    transition: all 0.3s;
-  }
-  .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
-  .hamburger.open span:nth-child(2) { opacity: 0; }
-  .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
-
-  @media (max-width: 640px) {
-    .wrap { padding: 0 1rem; }
-    nav { position: sticky; }
-    .hamburger { display: flex; }
-    .nav-links {
-      display: none; flex-direction: column;
-      position: absolute; top: 100%; left: 0; right: 0;
-      background: rgba(2,11,24,0.98);
-      border-bottom: 1px solid var(--border);
-      padding: 1rem 1.5rem 1.2rem; gap: 1rem; z-index: 99;
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --page:   #0F141A;
+      --paper:  #161D26;
+      --ink:    #E7EBF0;
+      --muted:  #97A3B1;
+      --rule:   #273140;
+      --blue:   #5AA9E6;
+      --orange: #FF9B3D;
+      --focus:  #7BBAF0;
     }
-    .nav-links.open { display: flex; }
-    .nav-links a { font-size: 0.85rem; }
-    .hero { padding: 2.5rem 0 1.8rem; }
-    .hero-name { font-size: clamp(1.6rem, 9vw, 2.2rem); }
-    .hero-role { font-size: 0.68rem; letter-spacing: 0.1em; }
-    .hero-tagline { font-size: 0.82rem; }
-    .btn { font-size: 0.74rem; padding: 9px 16px; }
-    .stats { gap: 8px; margin: 1.8rem 0; }
-    .stat-card { padding: 0.9rem 0.4rem; }
-    .stat-num { font-size: 1.35rem; }
-    .stat-label { font-size: 0.55rem; letter-spacing: 0.04em; }
-    .two-col { grid-template-columns: 1fr; }
-    .projects-grid { grid-template-columns: 1fr; }
-    .repos-grid { grid-template-columns: 1fr; }
-    .connect-grid { grid-template-columns: repeat(2,1fr); }
-    .sec-header { font-size: 0.63rem; }
-    .tag { font-size: 0.63rem; padding: 3px 9px; }
-    .about-item { font-size: 0.76rem; }
-    .proj-desc { font-size: 0.74rem; }
-    .quote-box { padding: 1.2rem 1rem; }
-    .quote-text { font-size: 0.88rem !important; }
-    footer { font-size: 0.62rem; padding: 1.2rem 1rem; }
   }
-  @media (max-width: 380px) {
-    .stat-num { font-size: 1.1rem; }
-    .stat-label { font-size: 0.48rem; }
-    .hero-name { font-size: 1.4rem; }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--page);
+    color: var(--ink);
+    font-family: var(--display);
+    font-size: var(--step-0);
+    line-height: 1.55;
+    font-optical-sizing: auto;
+    text-rendering: optimizeLegibility;
+  }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 4px; }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+
+  .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 var(--gutter); }
+  .grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 28px; }
+
+  /* ============ Nav ============ */
+  .nav {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 22px 0;
+  }
+  .nav-home { font-weight: 650; text-decoration: none; letter-spacing: -0.01em; }
+  .nav-links { display: flex; align-items: center; gap: 26px; list-style: none; margin: 0; padding: 0; }
+  .nav-links a { text-decoration: none; color: var(--muted); }
+  .nav-links a:hover { color: var(--ink); }
+  .lang {
+    font: 500 var(--step--1)/1 var(--mono);
+    color: var(--ink); background: transparent;
+    border: 1px solid var(--rule); border-radius: 6px;
+    padding: 6px 9px; cursor: pointer;
+  }
+  .lang:hover { border-color: var(--ink); }
+
+  /* ============ Hero ============ */
+  .hero { padding: clamp(28px, 6vw, 72px) 0 clamp(56px, 8vw, 104px); }
+  .name {
+    grid-column: 1 / -1;
+    margin: 0 0 clamp(28px, 4vw, 48px);
+    font-size: clamp(3.4rem, 12.6vw, 10.25rem);
+    font-weight: 760;
+    font-variation-settings: "wdth" 75, "opsz" 96;
+    letter-spacing: -0.035em;
+    line-height: 0.86;
+  }
+  .intro { grid-column: 1 / 6; align-self: start; padding-top: 6px; }
+  .lede {
+    margin: 0 0 18px;
+    font-size: var(--step-1);
+    line-height: 1.45;
+    max-width: 30ch;
+  }
+  .status { margin: 0 0 28px; color: var(--muted); }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .btn {
+    display: inline-flex; align-items: center;
+    padding: 11px 18px; border-radius: 8px;
+    font: 600 var(--step-0)/1 var(--display);
+    text-decoration: none; cursor: pointer;
+    border: 1px solid var(--ink);
+  }
+  .btn-primary { background: var(--ink); color: var(--page); }
+  .btn-primary:hover { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .btn-quiet { background: transparent; color: var(--ink); border-color: var(--rule); }
+  .btn-quiet:hover { border-color: var(--ink); }
+
+  /* Figure 1: the live regression */
+  .fig { grid-column: 6 / -1; margin: 0; }
+  .plot {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    aspect-ratio: 16 / 10;
+    position: relative;
+    cursor: crosshair;
+  }
+  .plot canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .fig figcaption { padding-top: 14px; color: var(--muted); font-size: var(--step--1); line-height: 1.5; }
+  .fig figcaption p { margin: 0 0 10px; max-width: 62ch; }
+  .fig-no { color: var(--ink); font-weight: 650; margin-right: 4px; }
+  .fig-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; }
+  .readout { display: flex; flex-wrap: wrap; gap: 6px 18px; font-family: var(--mono); font-size: 0.8125rem; color: var(--muted); }
+  .readout b { color: var(--ink); font-weight: 500; }
+  .readout .eq { color: var(--ink); }
+  .fig-actions { display: flex; gap: 8px; }
+  .mini {
+    font: 500 var(--step--1)/1 var(--display);
+    color: var(--ink); background: transparent;
+    border: 1px solid var(--rule); border-radius: 6px;
+    padding: 7px 11px; cursor: pointer;
+  }
+  .mini:hover { border-color: var(--ink); }
+
+  /* ============ Sections ============ */
+  .section { border-top: 1px solid var(--rule); padding: clamp(40px, 6vw, 72px) 0; }
+  .section-head { grid-column: 1 / 5; }
+  .section-head h2 {
+    margin: 0 0 8px;
+    font-size: var(--step-3);
+    font-weight: 700;
+    font-variation-settings: "wdth" 80;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+  }
+  .section-head p { margin: 0; color: var(--muted); max-width: 28ch; }
+  .section-body { grid-column: 5 / -1; }
+
+  /* Work: repositories as rows */
+  .repos { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
+  .repo { border-bottom: 1px solid var(--rule); }
+  .repo a {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 9.5rem 7.5rem;
+    gap: 6px 20px;
+    align-items: baseline;
+    padding: 14px 12px;
+    margin: 4px -12px;
+    border-radius: 8px;
+    text-decoration: none;
+  }
+  .repo a:hover { background: var(--paper); }
+  .repo-name { font-size: var(--step-1); font-weight: 650; letter-spacing: -0.01em; line-height: 1.25; overflow-wrap: anywhere; }
+  .repo-desc { display: block; margin-top: 4px; color: var(--muted); font-size: var(--step--1); font-weight: 400; letter-spacing: 0; line-height: 1.5; }
+  .repo-lang, .repo-date { font-family: var(--mono); font-size: 0.8125rem; color: var(--muted); }
+  .repo-lang { display: inline-flex; align-items: center; gap: 8px; }
+  .repo-date { text-align: right; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+  .repos-note { padding: 22px 0; color: var(--muted); border-bottom: 1px solid var(--rule); }
+  .repos-note a { color: var(--ink); }
+  .more { display: inline-block; margin-top: 18px; font-weight: 600; }
+
+  /* About */
+  .about-text { margin: 0 0 28px; font-size: var(--step-1); line-height: 1.5; max-width: 34ch; }
+  .goals { margin: 0 0 36px; padding: 0; list-style: none; max-width: 52ch; }
+  .goals li { padding: 10px 0 10px 26px; position: relative; border-bottom: 1px solid var(--rule); }
+  .goals li::before {
+    content: ""; position: absolute; left: 2px; top: 1.05em;
+    width: 9px; height: 9px; border-radius: 50%; background: var(--blue);
+  }
+  .goals-title { margin: 0 0 6px; font-size: var(--step-0); font-weight: 650; }
+  .toolkit { margin: 0; display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 12px 24px; }
+  .toolkit dt { color: var(--muted); }
+  .toolkit dd { margin: 0; }
+
+  /* Contact */
+  .email {
+    display: inline-block;
+    font-size: clamp(1.5rem, 4.4vw, 2.75rem);
+    font-weight: 650;
+    font-variation-settings: "wdth" 82;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
+    overflow-wrap: anywhere;
+  }
+  .email:hover { color: var(--blue); }
+  .links { display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 28px 0 0; padding: 0; list-style: none; }
+  .links a { font-weight: 600; text-underline-offset: 4px; }
+  .links a:hover { color: var(--blue); }
+
+  .footer { border-top: 1px solid var(--rule); padding: 26px 0 40px; color: var(--muted); font-size: var(--step--1); }
+
+  /* ============ Responsive ============ */
+  @media (max-width: 960px) {
+    .intro, .fig { grid-column: 1 / -1; }
+    .intro { margin-bottom: 40px; }
+    .lede { max-width: 36ch; }
+    .section-head, .section-body { grid-column: 1 / -1; }
+    .section-head { margin-bottom: 28px; }
+  }
+  @media (max-width: 640px) {
+    .nav-links { gap: 16px; }
+    .nav-links .hide-sm { display: none; }
+    .repo a { grid-template-columns: minmax(0, 1fr) auto; }
+    .repo-main { grid-column: 1 / -1; }
+    .repo-date { text-align: right; }
+    .toolkit { grid-template-columns: 1fr; gap: 2px; }
+    .toolkit dd { margin-bottom: 12px; }
+    .fig-row { align-items: flex-start; }
   }
 </style>
 </head>
 <body>
 
-<div class="scroll-bar" id="scrollBar"></div>
-<a class="back-top" id="backTop" href="#">↑</a>
-
-<canvas id="particles" style="position:fixed;inset:0;z-index:0;pointer-events:none;"></canvas>
-<div class="bg-grid"></div>
-<div class="bg-glow"></div>
-
-<!-- NAV -->
-<nav>
-  <div class="nav-inner">
-    <a href="#" class="nav-logo">AA_</a>
-    <button class="hamburger" id="hamburger" onclick="toggleMenu()" aria-label="Menu">
-      <span></span><span></span><span></span>
-    </button>
-    <ul class="nav-links" id="navLinks">
-      <li><a href="#about" data-i18n="nav_about">About</a></li>
-      <li><a href="#skills" data-i18n="nav_skills">Skills</a></li>
-      <li><a href="#projects" data-i18n="nav_projects">Projects</a></li>
-      <li><a href="#contact" data-i18n="nav_contact">Contact</a></li>
-      <li><button class="lang-btn" id="langBtn" onclick="toggleLang()">AZ</button></li>
-    </ul>
-  </div>
-</nav>
-
 <div class="wrap">
-
-  <!-- HERO -->
-  <div class="hero">
-    <div class="badge-status" data-i18n="badge">Available for Collaboration</div>
-    <h1 class="hero-name">Avaz Azizov</h1>
-    <p class="hero-role" data-i18n="role">AI &amp; Data Science · Python Developer</p>
-    <p class="hero-tagline" data-i18n="tagline">Building intelligent solutions with data<span class="cursor"></span></p>
-    <div class="hero-btns">
-      <a class="btn btn-primary" href="mailto:ezizovevez.ai@gmail.com" data-i18n="btn_contact">Contact Me</a>
-      <a class="btn btn-outline" href="https://github.com/avazazizov" target="_blank" data-i18n="btn_github">GitHub Profile</a>
-    </div>
-  </div>
-
-  <!-- STATS -->
-  <div class="stats reveal">
-    <div class="stat-card">
-      <span class="stat-num" id="s1">—</span>
-      <span class="stat-label" data-i18n="stat_repos">Repositories</span>
-    </div>
-    <div class="stat-card">
-      <span class="stat-num" id="s2">—</span>
-      <span class="stat-label" data-i18n="stat_stars">Total Stars</span>
-    </div>
-    <div class="stat-card">
-      <span class="stat-num" id="s3">—</span>
-      <span class="stat-label" data-i18n="stat_followers">Followers</span>
-    </div>
-  </div>
-
-  <!-- ABOUT + SKILLS -->
-  <section id="about" class="reveal">
-    <div class="two-col">
-      <div>
-        <div class="sec-header">// about.py</div>
-        <div class="card">
-          <div class="about-item">
-            <span class="about-icon">🔭</span>
-            <div>
-              <div class="about-key" data-i18n="about_working_key">working on</div>
-              <div class="about-val" data-i18n="about_working_val">Applying ML models to real-world datasets</div>
-            </div>
-          </div>
-          <div class="about-item">
-            <span class="about-icon">🌱</span>
-            <div>
-              <div class="about-key" data-i18n="about_learning_key">learning</div>
-              <div class="about-val hl" data-i18n="about_learning_val">Deep Learning &amp; Neural Networks</div>
-            </div>
-          </div>
-          <div class="about-item">
-            <span class="about-icon">👯</span>
-            <div>
-              <div class="about-key" data-i18n="about_open_key">open to</div>
-              <div class="about-val" data-i18n="about_open_val">Data Science &amp; Analytics collab</div>
-            </div>
-          </div>
-          <div class="about-item">
-            <span class="about-icon">💬</span>
-            <div>
-              <div class="about-key" data-i18n="about_ask_key">ask me about</div>
-              <div class="about-val" data-i18n="about_ask_val">Python, ML &amp; Data Science</div>
-            </div>
-          </div>
-          <div class="about-item">
-            <span class="about-icon">📧</span>
-            <div>
-              <div class="about-key" data-i18n="about_email_key">email</div>
-              <div class="about-val hl" style="font-size:0.75rem;">ezizovevez.ai@gmail.com</div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div id="skills">
-        <div class="sec-header">// skills.json</div>
-        <div class="card">
-          <div class="tag-group-label" data-i18n="skills_lang">Languages</div>
-          <div class="tags">
-            <span class="tag tag-b">Python</span>
-            <span class="tag tag-c">SQL</span>
-            <span class="tag tag-g">HTML5</span>
-            <span class="tag tag-p">CSS3</span>
-          </div>
-          <div class="tag-group-label" data-i18n="skills_ml">ML / Data</div>
-          <div class="tags">
-            <span class="tag tag-b">NumPy</span>
-            <span class="tag tag-c">Pandas</span>
-            <span class="tag tag-g">Matplotlib</span>
-            <span class="tag tag-p">Seaborn</span>
-            <span class="tag tag-b">Scikit-learn</span>
-          </div>
-          <div class="tag-group-label" data-i18n="skills_tools">Tools</div>
-          <div class="tags" style="margin-bottom:0;">
-            <span class="tag tag-g">Postman</span>
-            <span class="tag tag-b">Node.js</span>
-            <span class="tag tag-c">Oracle</span>
-            <span class="tag tag-p">VS Code</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- TERMINAL CARD -->
-  <section class="reveal">
-    <div class="sec-header">// terminal.sh</div>
-    <div class="card" style="padding:0; overflow:hidden;">
-      <div style="background:rgba(0,10,30,0.9); padding:10px 16px; display:flex; align-items:center; gap:8px; border-bottom:1px solid var(--border);">
-        <span style="width:11px;height:11px;border-radius:50%;background:#ff5f57;display:inline-block;"></span>
-        <span style="width:11px;height:11px;border-radius:50%;background:#febc2e;display:inline-block;"></span>
-        <span style="width:11px;height:11px;border-radius:50%;background:#28c840;display:inline-block;"></span>
-        <span style="font-size:0.7rem;color:var(--muted);margin-left:8px;">avaz@portfolio ~ bash</span>
-      </div>
-      <div style="padding:1.2rem 1.5rem; font-size:0.82rem; line-height:2;">
-        <div><span style="color:#4ade80;">avaz@portfolio</span><span style="color:var(--muted)">:~$</span> <span style="color:var(--text)">whoami</span></div>
-        <div style="color:var(--blue); padding-left:1rem;">Avaz Azizov — AI &amp; Data Science Learner</div>
-        <div style="margin-top:4px;"><span style="color:#4ade80;">avaz@portfolio</span><span style="color:var(--muted)">:~$</span> <span style="color:var(--text)">cat goals.txt</span></div>
-        <div style="color:var(--muted); padding-left:1rem;" data-i18n="goal1">→ Build production-ready ML pipelines</div>
-        <div style="color:var(--muted); padding-left:1rem;" data-i18n="goal2">→ Master Deep Learning &amp; Computer Vision</div>
-        <div style="color:var(--muted); padding-left:1rem;" data-i18n="goal3">→ Contribute to open-source data projects</div>
-        <div style="margin-top:4px;"><span style="color:#4ade80;">avaz@portfolio</span><span style="color:var(--muted)">:~$</span> <span style="color:var(--text)">python --version</span></div>
-        <div style="color:var(--blue); padding-left:1rem;">Python 3.11.x — primary language</div>
-        <div style="margin-top:4px;"><span style="color:#4ade80;">avaz@portfolio</span><span style="color:var(--muted)">:~$</span> <span id="blink-cursor" style="color:var(--text);">_</span></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- PROJECTS -->
-  <section id="projects" class="reveal">
-    <div class="sec-header" style="justify-content:space-between; flex-wrap:wrap; gap:8px;">
-      <span>// projects.git</span>
-      <a href="https://github.com/avazazizov" target="_blank" style="font-size:0.68rem; color:var(--blue); text-decoration:none; letter-spacing:0.08em;">
-        View all on GitHub →
-      </a>
-    </div>
-    <div class="repos-grid" id="reposGrid">
-      <div class="repos-loading">Loading repositories from GitHub</div>
-    </div>
-  </section>
-
-  <!-- CONNECT -->
-  <section id="contact" class="reveal">
-    <div class="sec-header">// connect.sh</div>
-    <div class="connect-grid">
-      <a class="conn-btn" href="https://www.linkedin.com/in/avaz-azizov-b1a0993a3/" target="_blank">
-        <div class="conn-icon ci-li">in</div>LinkedIn
-      </a>
-      <a class="conn-btn" href="https://www.kaggle.com/vzzizov" target="_blank">
-        <div class="conn-icon ci-kg">K</div>Kaggle
-      </a>
-      <a class="conn-btn" href="https://github.com/avazazizov" target="_blank">
-        <div class="conn-icon ci-gh">GH</div>GitHub
-      </a>
-      <a class="conn-btn" href="mailto:ezizovevez.ai@gmail.com">
-        <div class="conn-icon ci-em">@</div>Email
-      </a>
-    </div>
-  </section>
-
-  <!-- TAGLINE BOX -->
-  <div class="quote-box reveal">
-    <p class="quote-text" style="font-style:normal; font-size:1.1rem; letter-spacing:0.08em;" data-i18n="role">AI &amp; Data Science · Python Developer</p>
-    <p class="quote-author" style="margin-top:6px;">@avazazizov</p>
-  </div>
-
+  <nav class="nav" aria-label="Main">
+    <a class="nav-home" href="#top">Avaz Azizov</a>
+    <ul class="nav-links">
+      <li class="hide-sm"><a href="#work" data-i18n="nav_work">Work</a></li>
+      <li class="hide-sm"><a href="#about" data-i18n="nav_about">About</a></li>
+      <li><a href="#contact" data-i18n="nav_contact">Contact</a></li>
+      <li><button class="lang" id="langBtn" type="button" aria-label="Switch to Azerbaijani">AZ</button></li>
+    </ul>
+  </nav>
 </div>
 
-<!-- FOOTER -->
-<footer>
-  <span>avazazizov</span> · <span data-i18n="footer_role">AI &amp; Data Science</span> · Baku, Azerbaijan · 2026
+<main id="top">
+  <!-- ============ Hero ============ -->
+  <header class="hero">
+    <div class="wrap grid">
+      <h1 class="name">Avaz Azizov</h1>
+
+      <div class="intro">
+        <p class="lede" data-i18n="lede">I'm a computer engineering student in Baku. I build machine learning models and turn messy datasets into clear answers.</p>
+        <p class="status" data-i18n="status">Open to internships and data projects.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="mailto:ezizovevez.ai@gmail.com" data-i18n="btn_email">Email me</a>
+          <a class="btn btn-quiet" href="https://github.com/avazazizov" target="_blank" rel="noopener" data-i18n="btn_github">See my GitHub</a>
+        </div>
+      </div>
+
+      <figure class="fig">
+        <div class="plot" id="plot">
+          <canvas id="fit" role="img" aria-label="Scatter plot with a regression line being fitted"></canvas>
+        </div>
+        <figcaption>
+          <p><span class="fig-no">Fig. 1</span><span data-i18n="fig_caption">Linear regression, trained live with gradient descent. Click the plot to add a point and watch the line refit.</span></p>
+          <div class="fig-row">
+            <div class="readout" aria-live="off">
+              <span><span data-i18n="epoch">epoch</span> <b id="epoch">0</b></span>
+              <span><span data-i18n="loss">loss</span> <b id="loss">0.0000</b></span>
+              <span class="eq" id="eq"></span>
+            </div>
+            <div class="fig-actions">
+              <button class="mini" id="addPoint" type="button" data-i18n="add_point">Add a point</button>
+              <button class="mini" id="resetFit" type="button" data-i18n="reset">Start over</button>
+            </div>
+          </div>
+        </figcaption>
+      </figure>
+    </div>
+  </header>
+
+  <!-- ============ Work ============ -->
+  <section class="section" id="work" aria-labelledby="work-title">
+    <div class="wrap grid">
+      <div class="section-head">
+        <h2 id="work-title" data-i18n="work_title">Recent work</h2>
+        <p id="workSummary" data-i18n="work_loading_short">Loaded live from GitHub.</p>
+      </div>
+      <div class="section-body">
+        <ul class="repos" id="repos">
+          <li class="repos-note" data-i18n="work_loading">Loading repositories from GitHub…</li>
+        </ul>
+        <a class="more" href="https://github.com/avazazizov?tab=repositories" target="_blank" rel="noopener" data-i18n="work_more">All repositories on GitHub</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ About ============ -->
+  <section class="section" id="about" aria-labelledby="about-title">
+    <div class="wrap grid">
+      <div class="section-head">
+        <h2 id="about-title" data-i18n="about_title">About</h2>
+      </div>
+      <div class="section-body">
+        <p class="about-text" data-i18n="about_text">Right now I'm applying ML models to real-world datasets and going deeper into neural networks. Ask me about Python, machine learning or data analysis.</p>
+
+        <p class="goals-title" data-i18n="goals_title">What I'm working toward</p>
+        <ul class="goals">
+          <li data-i18n="goal1">Production-ready ML pipelines</li>
+          <li data-i18n="goal2">Deep learning and computer vision</li>
+          <li data-i18n="goal3">Contributions to open-source data projects</li>
+        </ul>
+
+        <dl class="toolkit">
+          <dt data-i18n="tk_lang">Languages</dt>
+          <dd>Python, SQL, C#, HTML, CSS</dd>
+          <dt data-i18n="tk_data">Data and ML</dt>
+          <dd>NumPy, pandas, Matplotlib, seaborn, scikit-learn</dd>
+          <dt data-i18n="tk_tools">Tools</dt>
+          <dd>PostgreSQL, Oracle, Node.js, Postman, VS Code</dd>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Contact ============ -->
+  <section class="section" id="contact" aria-labelledby="contact-title">
+    <div class="wrap grid">
+      <div class="section-head">
+        <h2 id="contact-title" data-i18n="contact_title">Contact</h2>
+        <p data-i18n="contact_text">Email is the fastest way to reach me.</p>
+      </div>
+      <div class="section-body">
+        <a class="email" href="mailto:ezizovevez.ai@gmail.com">ezizovevez.ai@gmail.com</a>
+        <ul class="links">
+          <li><a href="https://www.linkedin.com/in/avaz-azizov-b1a0993a3/" target="_blank" rel="noopener">LinkedIn</a></li>
+          <li><a href="https://www.kaggle.com/vzzizov" target="_blank" rel="noopener">Kaggle</a></li>
+          <li><a href="https://github.com/avazazizov" target="_blank" rel="noopener">GitHub</a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap" data-i18n="footer">Avaz Azizov, Baku, 2026</div>
 </footer>
 
 <script>
-  // GitHub API — real live stats
-  async function loadGitHubStats() {
-    try {
-      const [userRes, reposRes] = await Promise.all([
-        fetch('https://api.github.com/users/avazazizov'),
-        fetch('https://api.github.com/users/avazazizov/repos?per_page=100')
-      ]);
-      const user = await userRes.json();
-      const repos = await reposRes.json();
+/* ===================================================================
+   Translations
+   =================================================================== */
+const I18N = {
+  en: {
+    nav_work: "Work", nav_about: "About", nav_contact: "Contact",
+    lede: "I'm a computer engineering student in Baku. I build machine learning models and turn messy datasets into clear answers.",
+    status: "Open to internships and data projects.",
+    btn_email: "Email me", btn_github: "See my GitHub",
+    fig_caption: "Linear regression, trained live with gradient descent. Click the plot to add a point and watch the line refit.",
+    epoch: "epoch", loss: "loss", add_point: "Add a point", reset: "Start over",
+    work_title: "Recent work",
+    work_loading_short: "Loaded live from GitHub.",
+    work_loading: "Loading repositories from GitHub…",
+    work_summary: (r, s) => `${r} public ${r === 1 ? "repository" : "repositories"} and ${s} ${s === 1 ? "star" : "stars"} on GitHub.`,
+    work_empty: "No public repositories yet.",
+    work_rate: "GitHub's request limit is reached for now. Try again in a few minutes, or open the profile directly.",
+    work_error: "Couldn't reach GitHub. Check your connection and reload the page.",
+    work_more: "All repositories on GitHub",
+    no_desc: "No description yet",
+    today: "today", day: "1 day ago", days: (n) => `${n} days ago`,
+    month: (n) => n === 1 ? "1 month ago" : `${n} months ago`,
+    year: (n) => n === 1 ? "1 year ago" : `${n} years ago`,
+    about_title: "About",
+    about_text: "Right now I'm applying ML models to real-world datasets and going deeper into neural networks. Ask me about Python, machine learning or data analysis.",
+    goals_title: "What I'm working toward",
+    goal1: "Production-ready ML pipelines",
+    goal2: "Deep learning and computer vision",
+    goal3: "Contributions to open-source data projects",
+    tk_lang: "Languages", tk_data: "Data and ML", tk_tools: "Tools",
+    contact_title: "Contact", contact_text: "Email is the fastest way to reach me.",
+    footer: "Avaz Azizov, Baku, 2026",
+    lang_btn: "AZ", lang_label: "Switch to Azerbaijani"
+  },
+  az: {
+    nav_work: "İşlər", nav_about: "Haqqımda", nav_contact: "Əlaqə",
+    lede: "Bakıda kompüter mühəndisliyi tələbəsiyəm. Maşın öyrənməsi modelləri qururam və qarışıq datalardan aydın nəticələr çıxarıram.",
+    status: "Təcrübə proqramlarına və data layihələrinə açığam.",
+    btn_email: "Mənə yazın", btn_github: "GitHub profilim",
+    fig_caption: "Xətti reqressiya, qradiyent enmə ilə canlı öyrədilir. Qrafikə klik edib nöqtə əlavə edin və xəttin yenidən uyğunlaşmasına baxın.",
+    epoch: "epoxa", loss: "itki", add_point: "Nöqtə əlavə et", reset: "Yenidən başla",
+    work_title: "Son işlər",
+    work_loading_short: "GitHub-dan canlı yüklənir.",
+    work_loading: "Repozitoriyalar GitHub-dan yüklənir…",
+    work_summary: (r, s) => `GitHub-da ${r} açıq repozitoriya və ${s} ulduz.`,
+    work_empty: "Hələ açıq repozitoriya yoxdur.",
+    work_rate: "GitHub sorğu limiti hazırda dolub. Bir neçə dəqiqədən sonra yenidən yoxlayın və ya profili birbaşa açın.",
+    work_error: "GitHub-a qoşulmaq alınmadı. İnternet bağlantısını yoxlayıb səhifəni yeniləyin.",
+    work_more: "GitHub-dakı bütün repozitoriyalar",
+    no_desc: "Hələ təsvir yoxdur",
+    today: "bu gün", day: "1 gün əvvəl", days: (n) => `${n} gün əvvəl`,
+    month: (n) => `${n} ay əvvəl`, year: (n) => `${n} il əvvəl`,
+    about_title: "Haqqımda",
+    about_text: "Hazırda ML modellərini real datasetlərə tətbiq edirəm və neyron şəbəkələri daha dərindən öyrənirəm. Python, maşın öyrənməsi və data analizi barədə soruşa bilərsiniz.",
+    goals_title: "Hədəflərim",
+    goal1: "İstehsala hazır ML pipeline-ları",
+    goal2: "Dərin öyrənmə və kompüter görməsi",
+    goal3: "Açıq mənbəli data layihələrinə töhfə",
+    tk_lang: "Dillər", tk_data: "Data və ML", tk_tools: "Alətlər",
+    contact_title: "Əlaqə", contact_text: "Mənə ən tez e-poçtla çata bilərsiniz.",
+    footer: "Avaz Azizov, Bakı, 2026",
+    lang_btn: "EN", lang_label: "Switch to English"
+  }
+};
 
-      const totalStars = Array.isArray(repos)
-        ? repos.reduce((sum, r) => sum + r.stargazers_count, 0)
-        : 0;
+let lang = (() => {
+  try {
+    const saved = localStorage.getItem("lang");
+    if (saved === "en" || saved === "az") return saved;
+  } catch {}
+  return (navigator.language || "").toLowerCase().startsWith("az") ? "az" : "en";
+})();
 
-      animateCount(document.getElementById('s1'), user.public_repos || 0, 900);
-      animateCount(document.getElementById('s2'), totalStars, 900);
-      animateCount(document.getElementById('s3'), user.followers || 0, 900);
-    } catch(e) {
-      ['s1','s2','s3'].forEach(id => { document.getElementById(id).textContent = '?'; });
-    }
+function t(key) { return I18N[lang][key] ?? I18N.en[key]; }
+
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const value = t(el.dataset.i18n);
+    if (typeof value === "string") el.textContent = value;
+  });
+  const btn = document.getElementById("langBtn");
+  btn.textContent = t("lang_btn");
+  btn.setAttribute("aria-label", t("lang_label"));
+  renderRepos();
+}
+
+document.getElementById("langBtn").addEventListener("click", () => {
+  lang = lang === "en" ? "az" : "en";
+  try { localStorage.setItem("lang", lang); } catch {}
+  applyLang();
+});
+
+/* ===================================================================
+   Fig. 1: linear regression with gradient descent
+   =================================================================== */
+const Fit = (() => {
+  const plot = document.getElementById("plot");
+  const canvas = document.getElementById("fit");
+  const ctx = canvas.getContext("2d");
+  const epochEl = document.getElementById("epoch");
+  const lossEl = document.getElementById("loss");
+  const eqEl = document.getElementById("eq");
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const PAD = { l: 42, r: 16, t: 16, b: 32 };
+  const LR = 0.5;
+  let W = 0, H = 0, dpr = 1;
+  let points = [], w = 0, b = 0, epoch = 0, startLoss = 1;
+  let running = false, lastAdded = -1;
+  let colors = {};
+
+  function readColors() {
+    const s = getComputedStyle(document.documentElement);
+    colors = {
+      ink: s.getPropertyValue("--ink").trim(),
+      muted: s.getPropertyValue("--muted").trim(),
+      rule: s.getPropertyValue("--rule").trim(),
+      paper: s.getPropertyValue("--paper").trim(),
+      blue: s.getPropertyValue("--blue").trim(),
+      orange: s.getPropertyValue("--orange").trim(),
+    };
   }
 
-  function animateCount(el, target, duration) {
-    let start = 0;
-    const step = Math.max(1, target / (duration / 16));
-    const timer = setInterval(() => {
-      start += step;
-      if (start >= target) { el.textContent = target; clearInterval(timer); return; }
-      el.textContent = Math.floor(start);
-    }, 16);
+  // Small seeded random generator so the first view is always the same
+  function rng(seed) {
+    return () => {
+      seed |= 0; seed = (seed + 0x6D2B79F5) | 0;
+      let x = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x;
+      return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function gauss(r) {
+    let u = 0, v = 0;
+    while (!u) u = r();
+    while (!v) v = r();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+  }
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
+  function seed() {
+    const r = rng(11);
+    points = [];
+    for (let i = 0; i < 26; i++) {
+      const x = 0.05 + r() * 0.9;
+      points.push({ x, y: clamp(0.66 * x + 0.15 + gauss(r) * 0.07, 0.03, 0.97) });
+    }
+    w = -0.4; b = 0.8; epoch = 0; lastAdded = -1;
+    startLoss = loss();
   }
 
-  loadGitHubStats();
-
-  // Language colors map
-  const langColors = {
-    'Python': '#3572A5', 'JavaScript': '#f1e05a', 'TypeScript': '#2b7489',
-    'HTML': '#e34c26', 'CSS': '#563d7c', 'Dart': '#00B4AB',
-    'Jupyter Notebook': '#DA5B0B', 'Shell': '#89e051', 'Java': '#b07219',
-    'C++': '#f34b7d', 'C': '#555555', 'Go': '#00ADD8', 'Rust': '#dea584',
-  };
-
-  function timeAgo(dateStr) {
-    const diff = Date.now() - new Date(dateStr);
-    const days = Math.floor(diff / 86400000);
-    if (days === 0) return 'today';
-    if (days === 1) return '1 day ago';
-    if (days < 30) return days + ' days ago';
-    if (days < 365) return Math.floor(days/30) + ' mo ago';
-    return Math.floor(days/365) + ' yr ago';
+  function loss() {
+    let s = 0;
+    for (const p of points) { const e = w * p.x + b - p.y; s += e * e; }
+    return s / points.length;
   }
 
-  async function loadRepos() {
-    const grid = document.getElementById('reposGrid');
-    try {
-      const res = await fetch('https://api.github.com/users/avazazizov/repos?per_page=100&sort=updated');
-      const repos = await res.json();
-      if (!Array.isArray(repos) || repos.length === 0) {
-        grid.innerHTML = '<div class="repos-loading" style="animation:none;">No repositories found.</div>';
-        return;
-      }
-      // Filter out forked, sort by updated
-      const HIDDEN = ['avazazizov.github.io', 'avazazizov'];
-      const filtered = repos
-        .filter(r => !r.fork && !HIDDEN.includes(r.name))
-        .sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at))
-        .slice(0, 6);
-
-      grid.innerHTML = filtered.map(r => {
-        const lang = r.language || '';
-        const color = langColors[lang] || '#607090';
-        const dot = lang ? `<span class="lang-dot" style="background:${color}"></span>` : '';
-        const desc = r.description ? r.description : '<span style="opacity:0.4; font-style:italic;">No description</span>';
-        const stars = r.stargazers_count > 0
-          ? `<span class="repo-stars">★ ${r.stargazers_count}</span>` : '';
-        return `
-        <a class="repo-card" href="${r.html_url}" target="_blank">
-          <div class="repo-top">
-            <div class="repo-name">📁 ${r.name}</div>
-            ${stars}
-          </div>
-          <div class="repo-desc">${desc}</div>
-          <div class="repo-foot">
-            ${dot}<span class="repo-lang">${lang || 'Unknown'}</span>
-            <span class="repo-updated">${timeAgo(r.updated_at)}</span>
-          </div>
-        </a>`;
-      }).join('');
-    } catch(e) {
-      grid.innerHTML = '<div class="repos-loading" style="animation:none; color:#ff6b6b;">Could not load repositories.</div>';
-    }
+  function step() {
+    let gw = 0, gb = 0;
+    for (const p of points) { const e = w * p.x + b - p.y; gw += e * p.x; gb += e; }
+    const n = points.length;
+    gw *= 2 / n; gb *= 2 / n;
+    w -= LR * gw; b -= LR * gb;
+    epoch++;
+    return Math.abs(gw) + Math.abs(gb);
   }
 
-  loadRepos();
+  const sx = (x) => PAD.l + x * (W - PAD.l - PAD.r);
+  const sy = (y) => H - PAD.b - y * (H - PAD.t - PAD.b);
 
-  // ── PARTICLE EFFECT ──
-  (function() {
-    const canvas = document.getElementById('particles');
-    const ctx = canvas.getContext('2d');
-    let W, H, particles = [];
-    const COUNT = 90;
+  function equation() {
+    const sign = b < 0 ? "−" : "+";
+    return `ŷ = ${w.toFixed(2)}x ${sign} ${Math.abs(b).toFixed(2)}`;
+  }
 
-    function resize() {
-      W = canvas.width  = window.innerWidth;
-      H = canvas.height = window.innerHeight;
+  function readouts() {
+    epochEl.textContent = epoch;
+    lossEl.textContent = loss().toFixed(4);
+    eqEl.textContent = equation();
+  }
+
+  function draw() {
+    if (!W) return;
+    ctx.clearRect(0, 0, W, H);
+
+    // Grid and ticks
+    ctx.font = `11px ${getComputedStyle(document.body).getPropertyValue("--mono") || "monospace"}`;
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const v = i / 4;
+      ctx.strokeStyle = colors.rule;
+      ctx.beginPath(); ctx.moveTo(sx(v) + 0.5, PAD.t); ctx.lineTo(sx(v) + 0.5, H - PAD.b); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(PAD.l, Math.round(sy(v)) + 0.5); ctx.lineTo(W - PAD.r, Math.round(sy(v)) + 0.5); ctx.stroke();
+      ctx.fillStyle = colors.muted;
+      ctx.textAlign = "center"; ctx.textBaseline = "top";
+      ctx.fillText(v.toFixed(2), sx(v), H - PAD.b + 9);
+      ctx.textAlign = "right"; ctx.textBaseline = "middle";
+      ctx.fillText(v.toFixed(2), PAD.l - 8, sy(v));
     }
-    resize();
-    window.addEventListener('resize', resize);
 
-    function rand(min, max) { return Math.random() * (max - min) + min; }
+    // Clip everything below to the plot area
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(PAD.l, PAD.t, W - PAD.l - PAD.r, H - PAD.t - PAD.b);
+    ctx.clip();
 
-    function createParticle() {
-      return {
-        x: rand(0, W), y: rand(0, H),
-        vx: rand(-0.18, 0.18), vy: rand(-0.18, 0.18),
-        r: rand(1, 2.2),
-        alpha: rand(0.15, 0.55),
-        pulse: rand(0, Math.PI * 2),
-        pulseSpeed: rand(0.008, 0.022),
-      };
+    // Residuals fade as the model learns
+    const fade = clamp(loss() / startLoss, 0.1, 1);
+    ctx.strokeStyle = colors.orange;
+    ctx.globalAlpha = 0.18 + 0.4 * fade;
+    ctx.lineWidth = 1;
+    for (const p of points) {
+      ctx.beginPath();
+      ctx.moveTo(sx(p.x), sy(p.y));
+      ctx.lineTo(sx(p.x), sy(w * p.x + b));
+      ctx.stroke();
     }
+    ctx.globalAlpha = 1;
 
-    for (let i = 0; i < COUNT; i++) particles.push(createParticle());
+    // The model
+    ctx.strokeStyle = colors.orange;
+    ctx.lineWidth = 2.5;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(sx(0), sy(b));
+    ctx.lineTo(sx(1), sy(w + b));
+    ctx.stroke();
 
-    // Connection distance
-    const CONNECT = 120;
-
-    function draw() {
-      ctx.clearRect(0, 0, W, H);
-
-      // Update & draw particles
-      particles.forEach(p => {
-        p.x += p.vx; p.y += p.vy;
-        p.pulse += p.pulseSpeed;
-        const a = p.alpha + Math.sin(p.pulse) * 0.12;
-
-        if (p.x < 0) p.x = W;
-        if (p.x > W) p.x = 0;
-        if (p.y < 0) p.y = H;
-        if (p.y > H) p.y = 0;
-
+    // The data
+    points.forEach((p, i) => {
+      ctx.beginPath();
+      ctx.arc(sx(p.x), sy(p.y), 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = colors.blue;
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = colors.paper;
+      ctx.stroke();
+      if (i === lastAdded) {
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(74,158,255,${a})`;
-        ctx.shadowBlur = 6;
-        ctx.shadowColor = 'rgba(0,100,255,0.4)';
-        ctx.fill();
-        ctx.shadowBlur = 0;
-      });
-
-      // Draw connections
-      for (let i = 0; i < COUNT; i++) {
-        for (let j = i + 1; j < COUNT; j++) {
-          const dx = particles[i].x - particles[j].x;
-          const dy = particles[i].y - particles[j].y;
-          const dist = Math.sqrt(dx*dx + dy*dy);
-          if (dist < CONNECT) {
-            const alpha = (1 - dist / CONNECT) * 0.12;
-            ctx.beginPath();
-            ctx.moveTo(particles[i].x, particles[i].y);
-            ctx.lineTo(particles[j].x, particles[j].y);
-            ctx.strokeStyle = `rgba(0,100,255,${alpha})`;
-            ctx.lineWidth = 0.7;
-            ctx.stroke();
-          }
-        }
+        ctx.arc(sx(p.x), sy(p.y), 9, 0, Math.PI * 2);
+        ctx.strokeStyle = colors.blue;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
       }
+    });
+    ctx.restore();
+  }
 
-      requestAnimationFrame(draw);
+  function finish() {
+    running = false;
+    readouts();
+    canvas.setAttribute("aria-label",
+      lang === "az"
+        ? `${points.length} nöqtəli səpələnmə qrafiki və uyğunlaşdırılmış reqressiya xətti: ${equation()}`
+        : `Scatter plot of ${points.length} points with a fitted regression line: ${equation()}`);
+  }
+
+  function train() {
+    if (reduceMotion) {
+      let g = 1;
+      while (g > 1e-5 && epoch < 6000) g = step();
+      draw(); finish();
+      return;
     }
+    if (running) return;
+    running = true;
+    const tick = () => {
+      let g = 0;
+      for (let i = 0; i < 3; i++) g = step();
+      draw(); readouts();
+      if (g > 1e-4 && epoch < 3000) requestAnimationFrame(tick);
+      else finish();
+    };
+    requestAnimationFrame(tick);
+  }
+
+  function addPoint(x, y) {
+    points.push({ x: clamp(x, 0.01, 0.99), y: clamp(y, 0.01, 0.99) });
+    lastAdded = points.length - 1;
+    startLoss = Math.max(loss(), 1e-6);
+    draw(); train();
+  }
+
+  function resize() {
+    const rect = plot.getBoundingClientRect();
+    dpr = window.devicePixelRatio || 1;
+    W = rect.width; H = rect.height;
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     draw();
-  })();
+  }
 
-  // Cursor blink in terminal
-  setInterval(() => {
-    const c = document.getElementById('blink-cursor');
-    if (c) c.style.opacity = c.style.opacity === '0' ? '1' : '0';
-  }, 530);
+  // Click the plot to add a point
+  plot.addEventListener("click", (e) => {
+    const r = plot.getBoundingClientRect();
+    const x = (e.clientX - r.left - PAD.l) / (W - PAD.l - PAD.r);
+    const y = (H - PAD.b - (e.clientY - r.top)) / (H - PAD.t - PAD.b);
+    if (x < 0 || x > 1 || y < 0 || y > 1) return;
+    addPoint(x, y);
+  });
 
-  // ── TRANSLATIONS ──
-  const i18n = {
-    en: {
-      nav_about: 'About', nav_skills: 'Skills', nav_projects: 'Projects', nav_contact: 'Contact',
-      badge: 'Available for Collaboration',
-      role: 'AI & Data Science · Python Developer',
-      tagline: 'Building intelligent solutions with data',
-      btn_contact: 'Contact Me', btn_github: 'GitHub Profile',
-      stat_repos: 'Repositories', stat_stars: 'Total Stars', stat_followers: 'Followers',
-      about_working_key: 'working on', about_working_val: 'Applying ML models to real-world datasets',
-      about_learning_key: 'learning', about_learning_val: 'Deep Learning & Neural Networks',
-      about_open_key: 'open to', about_open_val: 'Data Science & Analytics collab',
-      about_ask_key: 'ask me about', about_ask_val: 'Python, ML & Data Science',
-      about_email_key: 'email',
-      skills_lang: 'Languages', skills_ml: 'ML / Data', skills_tools: 'Tools',
-      goal1: '→ Build production-ready ML pipelines',
-      goal2: '→ Master Deep Learning & Computer Vision',
-      goal3: '→ Contribute to open-source data projects',
-      proj1_desc: 'Plant disease detection web app using MobileNetV2 Transfer Learning + FastAPI + HTML/CSS/JS',
-      proj2_desc: 'Exploratory data analysis on Google Play Store dataset with visualizations and insights',
-      proj3_desc: 'Fitness application project built with Dart',
-      proj4_name: '🔗 More on GitHub', proj4_desc: 'Check out all repositories and contributions on my GitHub profile',
-      quote: '"Data is the new oil. Python is the drill."',
-      footer_role: 'AI & Data Science',
-    },
-    az: {
-      nav_about: 'Haqqımda', nav_skills: 'Bacarıqlar', nav_projects: 'Layihələr', nav_contact: 'Əlaqə',
-      badge: 'Əməkdaşlığa Açıqam',
-      role: 'AI və Data Elmi · Python Proqramçısı',
-      tagline: 'Data ilə ağıllı həllər qururum',
-      btn_contact: 'Əlaqə Saxla', btn_github: 'GitHub Profili',
-      stat_repos: 'Repozitoriyalar', stat_stars: 'Ümumi Ulduzlar', stat_followers: 'İzləyicilər',
-      about_working_key: 'üzərində çalışıram', about_working_val: 'ML modelləri real datasetlərə tətbiq edirəm',
-      about_learning_key: 'öyrənirəm', about_learning_val: 'Dərin Öyrənmə və Neyron Şəbəkələr',
-      about_open_key: 'açığam', about_open_val: 'Data Elmi və Analitika layihələrinə',
-      about_ask_key: 'soruşa bilərsən', about_ask_val: 'Python, ML və Data Elmi',
-      about_email_key: 'email',
-      skills_lang: 'Dillər', skills_ml: 'ML / Data', skills_tools: 'Alətlər',
-      goal1: '→ İstehsala hazır ML pipeline-lar qurmaq',
-      goal2: '→ Dərin Öyrənmə və Kompüter Görmə öyrənmək',
-      goal3: '→ Açıq kaynak data layihələrinə töhfə vermək',
-      proj1_desc: 'MobileNetV2 Transfer Öyrənmə + FastAPI + HTML/CSS/JS ilə bitki xəstəliyi aşkarlama tətbiqi',
-      proj2_desc: 'Google Play Store dataseti üzərində kəşfiyyat analizi, vizuallaşdırma və anlayışlar',
-      proj3_desc: 'Dart ilə hazırlanmış fitness tətbiqi layihəsi',
-      proj4_name: '🔗 GitHub-da Daha Çox', proj4_desc: 'Bütün repozitoriyaları və töhfələri GitHub profilində gör',
-      quote: '"Data yeni neftdir. Python isə qazıma alətidir."',
-      footer_role: 'AI və Data Elmi',
-    }
+  // Keyboard-friendly controls
+  const extra = rng(Date.now());
+  document.getElementById("addPoint").addEventListener("click", () => {
+    const x = 0.05 + extra() * 0.9;
+    const outlier = extra() < 0.35;
+    const y = outlier ? 0.1 + extra() * 0.8 : 0.66 * x + 0.15 + gauss(extra) * 0.07;
+    addPoint(x, y);
+  });
+  document.getElementById("resetFit").addEventListener("click", () => {
+    seed(); draw(); readouts(); train();
+  });
+
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { readColors(); draw(); });
+  new ResizeObserver(resize).observe(plot);
+
+  readColors();
+  seed();
+  readouts();
+  resize();
+  // The one orchestrated moment: the line learns once the page has settled
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
+    readColors(); draw();
+    setTimeout(train, 450);
+  });
+
+})();
+
+/* ===================================================================
+   Work: GitHub repositories (one request set, cached for an hour)
+   =================================================================== */
+const GH_USER = "avazazizov";
+const CACHE_KEY = "gh_cache_v3";
+const CACHE_TTL = 60 * 60 * 1000;
+const HIDDEN = ["avazazizov.github.io", "avazazizov"];
+const LANG_COLORS = {
+  "Python": "#3572A5", "Jupyter Notebook": "#DA5B0B", "C#": "#178600",
+  "JavaScript": "#F1E05A", "TypeScript": "#3178C6", "HTML": "#E34C26",
+  "CSS": "#563D7C", "Dart": "#00B4AB", "Java": "#B07219", "C++": "#F34B7D",
+  "C": "#555555", "Go": "#00ADD8", "Rust": "#DEA584", "Shell": "#89E051", "SQL": "#E38C00"
+};
+
+let ghState = { status: "loading", data: null };
+
+function readCache() {
+  try { return JSON.parse(localStorage.getItem(CACHE_KEY) || "null"); } catch { return null; }
+}
+
+async function fetchGitHub() {
+  const cached = readCache();
+  if (cached && Date.now() - cached.time < CACHE_TTL) return cached.data;
+
+  const [userRes, reposRes] = await Promise.all([
+    fetch(`https://api.github.com/users/${GH_USER}`),
+    fetch(`https://api.github.com/users/${GH_USER}/repos?per_page=100&sort=updated`)
+  ]);
+
+  if (!userRes.ok || !reposRes.ok) {
+    if (cached) return cached.data; // limit reached: show the last good copy
+    const limited = [403, 429].includes(userRes.status) || [403, 429].includes(reposRes.status);
+    throw new Error(limited ? "rate" : "http");
+  }
+
+  const user = await userRes.json();
+  const repos = await reposRes.json();
+  const data = {
+    publicRepos: user.public_repos || 0,
+    repos: repos.map(r => ({
+      name: r.name, url: r.html_url, description: r.description,
+      language: r.language, stars: r.stargazers_count,
+      pushed: r.pushed_at || r.updated_at, fork: r.fork
+    }))
   };
+  try { localStorage.setItem(CACHE_KEY, JSON.stringify({ time: Date.now(), data })); } catch {}
+  return data;
+}
 
-  let currentLang = 'en';
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
 
-  function toggleMenu() {
-    const h = document.getElementById('hamburger');
-    const n = document.getElementById('navLinks');
-    h.classList.toggle('open');
-    n.classList.toggle('open');
+function timeAgo(dateStr) {
+  const days = Math.floor((Date.now() - new Date(dateStr)) / 86400000);
+  if (days <= 0) return t("today");
+  if (days === 1) return t("day");
+  if (days < 30) return t("days")(days);
+  if (days < 365) return t("month")(Math.floor(days / 30));
+  return t("year")(Math.floor(days / 365));
+}
+
+function renderRepos() {
+  const list = document.getElementById("repos");
+  const summary = document.getElementById("workSummary");
+
+  if (ghState.status === "loading") {
+    list.innerHTML = `<li class="repos-note">${escapeHtml(t("work_loading"))}</li>`;
+    summary.textContent = t("work_loading_short");
+    return;
   }
-  // Close menu on link click
-  document.querySelectorAll('#navLinks a').forEach(a => {
-    a.addEventListener('click', () => {
-      document.getElementById('hamburger').classList.remove('open');
-      document.getElementById('navLinks').classList.remove('open');
-    });
-  });
 
-  // Scroll progress bar
-  const bar = document.getElementById('scrollBar');
-  const backTop = document.getElementById('backTop');
-  window.addEventListener('scroll', () => {
-    const scrolled = window.scrollY;
-    const total = document.body.scrollHeight - window.innerHeight;
-    if (bar) bar.style.width = (scrolled / total * 100) + '%';
-    if (backTop) {
-      if (scrolled > 400) backTop.classList.add('visible');
-      else backTop.classList.remove('visible');
-    }
-  });
-
-  // Scroll reveal
-  const reveals = document.querySelectorAll('.reveal');
-  const revealObs = new IntersectionObserver(entries => {
-    entries.forEach(e => {
-      if (e.isIntersecting) {
-        e.target.classList.add('visible');
-        revealObs.unobserve(e.target);
-      }
-    });
-  }, { threshold: 0.1 });
-  reveals.forEach(r => revealObs.observe(r));
-
-  function toggleLang() {
-    currentLang = currentLang === 'en' ? 'az' : 'en';
-    const btn = document.getElementById('langBtn');
-    btn.textContent = currentLang === 'en' ? 'AZ' : 'EN';
-    const t = i18n[currentLang];
-    document.querySelectorAll('[data-i18n]').forEach(el => {
-      const key = el.getAttribute('data-i18n');
-      if (t[key] !== undefined) el.textContent = t[key];
-    });
+  if (ghState.status !== "ok") {
+    const msg = ghState.status === "rate" ? t("work_rate") : t("work_error");
+    list.innerHTML = `<li class="repos-note">${escapeHtml(msg)}</li>`;
+    summary.textContent = t("work_loading_short");
+    return;
   }
+
+  const { publicRepos, repos } = ghState.data;
+  const stars = repos.reduce((sum, r) => sum + (r.stars || 0), 0);
+  summary.textContent = t("work_summary")(publicRepos, stars);
+
+  const shown = repos
+    .filter(r => !r.fork && !HIDDEN.includes(r.name))
+    .sort((a, b) => new Date(b.pushed) - new Date(a.pushed))
+    .slice(0, 6);
+
+  if (shown.length === 0) {
+    list.innerHTML = `<li class="repos-note">${escapeHtml(t("work_empty"))}</li>`;
+    return;
+  }
+
+  list.innerHTML = shown.map(r => {
+    const color = LANG_COLORS[r.language] || "var(--muted)";
+    const desc = r.description ? escapeHtml(r.description) : escapeHtml(t("no_desc"));
+    const lang = r.language
+      ? `<span class="repo-lang"><span class="dot" style="background:${color}"></span>${escapeHtml(r.language)}</span>`
+      : `<span class="repo-lang"></span>`;
+    return `
+      <li class="repo">
+        <a href="${escapeHtml(r.url)}" target="_blank" rel="noopener">
+          <span class="repo-main">
+            <span class="repo-name">${escapeHtml(r.name)}</span>
+            <span class="repo-desc">${desc}</span>
+          </span>
+          ${lang}
+          <span class="repo-date">${escapeHtml(timeAgo(r.pushed))}</span>
+        </a>
+      </li>`;
+  }).join("");
+}
+
+async function loadGitHub() {
+  try {
+    ghState = { status: "ok", data: await fetchGitHub() };
+  } catch (e) {
+    ghState = { status: e.message === "rate" ? "rate" : "error", data: null };
+  }
+  renderRepos();
+}
+
+applyLang();
+loadGitHub();
 </script>
 </body>
 </html>
